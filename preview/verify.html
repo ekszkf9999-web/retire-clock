@@ -30,7 +30,7 @@ var clock=setInterval(function(){
     if(tries>60){ clearInterval(clock); say('timeout: '+(w&&w.__errs?JSON.stringify(w.__errs):'no window')); }
   }catch(e){}
 },120);
-fetch('./index.html',{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
+fetch('./index.html?_='+Date.now(),{cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){
   var inj='<scr'+'ipt>'
    +'window.__errs=[];'
    +'window.addEventListener("error",function(e){window.__errs.push(String(e.message)+" @"+(e.filename||"")+":"+(e.lineno||0));});'
