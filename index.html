@@ -446,10 +446,10 @@ textarea:focus{border-color:var(--acc)}
 
       <div class="sec-title"><h2>시뮬레이터에 반영</h2><span>만원 단위</span></div>
       <div class="card">
-        <p class="flabel">반영할 항목 — 눌러서 고르세요</p>
+        <p class="flabel">반영할 항목 — 기본은 전 항목, 눌러서 넣고 뺄 수 있습니다</p>
         <div class="chips" id="nwChips"></div>
         <div class="nwsum"><span class="k">선택한 항목 순가치 합계</span><span class="v" id="nwFinSum">0원</span></div>
-        <button class="btn primary wide" style="margin-top:10px" data-act="nw-apply">시뮬레이터 현재 금융자산에 반영</button>
+        <button class="btn primary wide" style="margin-top:10px" data-act="nw-apply">시뮬레이터에 지금 반영</button>
         <p class="note" id="nwApplyHint"></p>
       </div>
 
@@ -466,14 +466,18 @@ textarea:focus{border-color:var(--acc)}
     <!-- ===== 목표 시뮬레이터 ===== -->
     <div class="asub" id="asub-sim">
     <div class="card" style="margin-top:12px">
-      <div class="card-h"><span class="card-t">현재 <b>금융자산</b></span><span class="card-t" id="aStamp">—</span></div>
+      <div class="card-h"><span class="card-t">현재 <b>총 순자산</b></span><span class="card-t" id="aStamp">—</span></div>
       <div class="field" id="aCurField">
-        <input id="aCur" type="text" inputmode="numeric" placeholder="0" aria-label="현재 금융자산">
+        <input id="aCur" type="text" inputmode="numeric" placeholder="0" aria-label="현재 총 순자산">
         <span class="u">만원</span>
+      </div>
+      <div class="srow" style="border-bottom:0;padding:10px 0 0">
+        <div class="sl"><b>자산현황 자동 연동</b><span id="aAutoHint">전 항목 순자산을 바로 반영</span></div>
+        <div class="sr"><button class="tog on" id="aAuto" role="switch" aria-checked="true" aria-label="자산현황 자동 연동"></button></div>
       </div>
       <div class="gauge" id="aG10"></div>
       <div class="gauge" id="aG60"></div>
-      <p class="note">연금저축·IRP·주식·현금 등 금융자산 합계를 만원 단위로 넣으세요. 부동산은 넣지 않습니다.</p>
+      <p class="note" id="aCurNote">자산현황의 전 항목(부동산·부채 포함) 순가치 합계가 만원 단위로 자동 반영됩니다. 직접 고치면 자동 연동이 꺼집니다.</p>
     </div>
 
     <div class="card">
@@ -537,7 +541,7 @@ textarea:focus{border-color:var(--acc)}
   <section class="view" id="v-set">
     <div class="vhead">
       <div>
-        <p class="eyebrow">명퇴시계 v1.2</p>
+        <p class="eyebrow">명퇴시계 v1.3</p>
         <h1 class="vtitle">설정</h1>
       </div>
     </div>
@@ -761,14 +765,14 @@ var PR=[
 /* 기본 8개 항목 — 사진(자산현황 표)의 순서를 그대로 따릅니다.
    금액은 전부 0원에서 시작하고, 사용자가 앱에서 넣은 값만 이 기기에 저장됩니다. */
 var DEF_NW=[
-  {name:'부동산',           fin:false},
+  {name:'부동산',           fin:true },
   {name:'공제회',           fin:true },
   {name:'연금',             fin:true },
-  {name:'명예퇴직금(예상)', fin:false},
+  {name:'명예퇴직금(예상)', fin:true },
   {name:'개인연금',         fin:true },
   {name:'주식계좌',         fin:true },
   {name:'코인계좌',         fin:true },
-  {name:'부채(신용대출)',   fin:false}
+  {name:'부채(신용대출)',   fin:true }
 ];
 var nwSeq=0;
 function nwId(){ nwSeq++; return 'w'+Date.now().toString(36)+nwSeq.toString(36); }
@@ -798,7 +802,7 @@ function normNet(src){
         memo:String(o.memo==null?'':o.memo).replace(/[<>&"']/g,'').replace(/\s+/g,' ').trim().slice(0,40),
         value:nwMoney(o.value),
         loan:nwMoney(o.loan),
-        fin:!!o.fin
+        fin:(o.fin===undefined? true : !!o.fin)
       });
     });
   }
@@ -821,9 +825,9 @@ function normNet(src){
 
 /* ================= 상태 ================= */
 function defState(){
-  return {v:3, theme:'dark', start:'2026-11-20', payDay:25, mainGoal:'g1', birth:'',
+  return {v:4, theme:'dark', start:'2026-11-20', payDay:25, mainGoal:'g1', birth:'',
           goals:defGoals(), targets:{t1:DEF_T1, t2:DEF_T2},
-          assets:{cur:null, add:100, rate:5, updated:null},
+          assets:{cur:null, add:100, rate:5, updated:null, auto:true},
           networth:defNetworth(), assetTab:'now',
           memos:{}, life:{}};
 }
@@ -853,13 +857,26 @@ function normalize(){
   if(S.assetTab!=='now'&&S.assetTab!=='sim') S.assetTab='now';
   buildGoals();
 }
+/* v4 — 자산현황 전 항목(부동산·명예퇴직금·부채 포함)을 시뮬레이터 기본 반영으로 올립니다.
+   한 번만 적용되므로, 이후 칩으로 끈 항목은 그대로 유지됩니다. */
+function migrateState(oldV){
+  oldV=parseInt(oldV,10)||1;
+  if(oldV<4){
+    (S.networth.items||[]).forEach(function(it){ it.fin=true; });
+    S.v=4;
+  }
+  if(!S.assets||typeof S.assets!=='object') S.assets=defState().assets;
+  if(typeof S.assets.auto!=='boolean') S.assets.auto=true;
+}
 var S=defState();
 
 function load(){
+  var oldV=0;
   try{
     var raw=localStorage.getItem(KEY);
     var o=raw?JSON.parse(raw):null;
-    if(!o||typeof o!=='object'){ normalize(); return; }
+    if(!o||typeof o!=='object'){ normalize(); return 0; }
+    oldV=parseInt(o.v,10)||1;
     var d=defState();
     S=Object.assign(d,o);
     S.assets=Object.assign(defState().assets, o.assets||{});
@@ -870,8 +887,10 @@ function load(){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(String(S.birth||''))) S.birth='';
     S.payDay=Math.min(31,Math.max(1,parseInt(S.payDay,10)||25));
     if(!DEF_GOALS.some(function(d){return d.id===S.mainGoal;})) S.mainGoal='g1';
-  }catch(e){ S=defState(); }
+  }catch(e){ S=defState(); return 0; }
   normalize();
+  migrateState(oldV);
+  return oldV;
 }
 function save(){
   if(!storageOK){ if(!saveWarned){ saveWarned=true; toast('이 환경에서는 저장이 막혀 있어요. JSON 백업을 써 두세요'); } return; }
@@ -1205,12 +1224,28 @@ function crossing(pr,target){
   return null;
 }
 function renderAsset(){
-  var cur=S.assets.cur, T1=S.targets.t1, T2=S.targets.t2;
+  var T2=S.targets.t2;
   document.title='명퇴시계 — 퇴직까지 '+fmtShort(T2);
   $('#aHead').textContent='퇴직까지 '+fmtShort(T2);
+  renderSimBlock();
+  renderNet();
+  renderAssetSub();
+}
+/* 시뮬레이터 카드 — 자산현황 값이 바뀌면 이 부분만 다시 그립니다(항목 입력 커서 보존) */
+function renderSimBlock(){
+  var cur=S.assets.cur, T1=S.targets.t1, T2=S.targets.t2;
   var el=$('#aCur');
   if(document.activeElement!==el) el.value=(cur==null?'':comma(cur));
-  $('#aStamp').textContent=S.assets.updated? (S.assets.updated.replace(/-/g,'.')+' 기준') : '—';
+  $('#aStamp').textContent = S.assets.auto
+    ? (nwHasData()? '자산현황 자동 반영' : '자산현황 입력 전')
+    : (S.assets.updated? (S.assets.updated.replace(/-/g,'.')+' 기준') : '직접 입력');
+  var tg=$('#aAuto'), th=$('#aAutoHint');
+  if(tg){ tg.classList.toggle('on',!!S.assets.auto); tg.setAttribute('aria-checked',S.assets.auto?'true':'false'); }
+  if(th) th.textContent = S.assets.auto? '전 항목 순자산을 바로 반영' : '끔 · 직접 넣은 값 사용';
+  var note=$('#aCurNote');
+  if(note) note.innerHTML = S.assets.auto
+    ? '자산현황의 전 항목(부동산·명예퇴직금·부채 포함) 순가치 합계가 만원 단위로 자동 반영됩니다. 여기 숫자를 직접 고치면 자동 연동이 꺼집니다.'
+    : '자동 연동이 꺼져 있어 직접 넣은 값을 씁니다. 자산현황과 다시 맞추려면 위 스위치를 켜세요.';
   var c=cur||0;
   $('#aG10').innerHTML=gaugeHTML('1차 목표 '+fmtShort(T1),T1,c);
   $('#aG60').innerHTML=gaugeHTML('최종 목표 '+fmtShort(T2),T2,c);
@@ -1237,7 +1272,7 @@ function renderAsset(){
     simCell(fmtShort(T2)+'까지 필요', (need>0? fmtShort(Math.ceil(need/10)*10):'0')+'/월', refTag+'까지');
 
   if(c==null||c===0){
-    $('#aNeed').innerHTML='현재 금융자산을 입력하면 '+fmtShort(T1)+'·'+fmtShort(T2)+'까지의 거리를 계산합니다.';
+    $('#aNeed').innerHTML='자산현황에 값을 넣거나 현재 총 순자산을 입력하면 '+fmtShort(T1)+'·'+fmtShort(T2)+'까지의 거리를 계산합니다.';
   }else if(need<=0){
     $('#aNeed').innerHTML='지금 자산에 월 '+fmtShort(pr.add)+'씩 넣으면 연 '+pr.rate+'% 가정에서 '+koDate(ref)+'에 '+fmtShort(T2)+'을 넘습니다.';
   }else{
@@ -1252,11 +1287,10 @@ function renderAsset(){
       '<div class="tx"><b>'+g.label+' · '+koDate(g.date)+'</b><span>'+(l>0?'D-'+comma(l):(l===0?'D-DAY':'완료'))+' · '+fmtShort(T1)+'의 '+ratio+'%</span></div>'+
       '<div class="rt">'+fmtShort(v)+'</div></div>';
   }).join('');
-  renderNet();
-  renderAssetSub();
 }
 function gaugeHTML(label,target,cur){
-  var p=Math.min(100,cur/target*100), rem=Math.max(0,target-cur);
+  cur=Number(cur)||0;
+  var p=Math.max(0,Math.min(100,cur/target*100)), rem=Math.max(0,target-cur);
   return '<div class="gt"><b>'+label+'</b><span class="tnum">'+p.toFixed(1)+'%</span></div>'+
     '<div class="gv tnum">'+(cur>=target?'달성':fmtMan(rem)+(rem===0?'':' 남음'))+'</div>'+
     '<div class="bar" style="margin-top:6px"><i style="width:'+p.toFixed(1)+'%;background:var(--money)"></i></div>'+
@@ -1329,6 +1363,21 @@ function finTotals(){
   for(var i=0;i<its.length;i++){ if(its[i].fin){ v+=its[i].value||0; l+=its[i].loan||0; n++; } }
   return {value:v, loan:l, net:v-l, n:n};
 }
+/* 자산현황에 실제로 넣은 값이 있는지 — 전부 0이면 시뮬레이터 값을 건드리지 않습니다 */
+function nwHasData(){
+  var its=S.networth.items||[];
+  for(var i=0;i<its.length;i++) if((its[i].value||0)!==0||(its[i].loan||0)!==0) return true;
+  return false;
+}
+/* 자동 연동 — 선택한 항목의 순자산을 만원 단위로 시뮬레이터 현재 자산에 바로 넣습니다 */
+function syncSimAuto(force){
+  if(!S.assets.auto) return false;
+  if(!force && !nwHasData()) return false;
+  var man=Math.round(finTotals().net/10000);
+  if(S.assets.cur===man && S.assets.updated===todayISO()) return false;
+  S.assets.cur=man; S.assets.updated=todayISO();
+  return true;
+}
 function stampNow(){
   var d=new Date();
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
@@ -1367,11 +1416,11 @@ function renderNwSummary(){
   $('#nwLoan').textContent=comma(tot.loan);
   $('#nwStamp').textContent=S.networth.updated? (stampTxt(S.networth.updated)+' 기준') : '아직 입력 전';
   $('#nwFinSum').textContent=comma(f.net)+'원';
-  $('#nwApplyHint').innerHTML=(f.net>0
+  $('#nwApplyHint').innerHTML=(f.net!==0
       ? '만원 단위로 바꾸면 <b>'+comma(Math.round(f.net/10000))+'만원</b>입니다.'
       : '반영할 금액이 없습니다. 위에서 항목을 골라 주세요.')
     +' 지금 시뮬레이터 값은 '+((cur==null||cur==='')? '아직 비어 있습니다' : comma(cur)+'만원입니다')
-    +(f.n?' · '+f.n+'개 항목 선택':'')+'.';
+    +(f.n?' · '+f.n+'개 항목 선택':'')+(S.assets.auto?' · 자동 연동 중':'')+'.';
   $('#nwHint').innerHTML=(tot.value===0&&tot.loan===0)
     ? '항목 순서는 사진과 같게 두었습니다. 가치와 대출만 넣으면 순가치·총계가 바로 계산됩니다.'
     : '순가치 = 가치 − 대출. 총계는 모든 항목의 합계입니다.';
@@ -1448,11 +1497,11 @@ function renderAssetSub(){
 }
 function applyNwToSim(){
   var f=finTotals();
-  if(f.net<=0){ toast('반영할 금액이 없습니다. 항목을 골라 주세요'); return; }
+  if(f.net===0){ toast('반영할 금액이 없습니다. 항목을 골라 주세요'); return; }
   var man=Math.round(f.net/10000);
   S.assets.cur=man; S.assets.updated=todayISO(); S.assetTab='sim'; save();
   renderAsset(); window.scrollTo(0,0);
-  toast('시뮬레이터 금융자산을 '+comma(man)+'만원으로 바꿨습니다');
+  toast('시뮬레이터 현재 자산을 '+comma(man)+'만원으로 맞췄습니다');
 }
 function addNwSnapshot(){
   var tot=nwTotals();
@@ -1576,7 +1625,7 @@ function renderSettings(){
   refreshTargetHints();
   $('#sGoalsNote').textContent=GOALS.map(function(g){ return g.short+' '+dotDate(g.date); }).join(' · ');
   var n=Object.keys(HOLIDAYS).length;
-  $('#sVer').innerHTML='빌드 2026.12.03 · 현재 자산현황(항목·순가치·업데이트 이력)·목표 커스터마이징 · 공휴일 데이터 <b>'+n+'일</b> (2026.12~2037.1, 음력·대체공휴일 포함).<br>2028년 이후 공휴일은 현행 규정으로 계산한 예상치라 정부 발표에 따라 달라질 수 있습니다. 임시공휴일·선거일은 넣지 않았습니다.';
+  $('#sVer').innerHTML='빌드 2026.12.03 · 자산현황 전 항목(부동산·부채 포함) 시뮬레이터 자동 연동 · 목표 커스터마이징 · 공휴일 데이터 <b>'+n+'일</b> (2026.12~2037.1, 음력·대체공휴일 포함).<br>2028년 이후 공휴일은 현행 규정으로 계산한 예상치라 정부 발표에 따라 달라질 수 있습니다. 임시공휴일·선거일은 넣지 않았습니다.';
 }
 function dotDate(iso){ var d=s2d(iso); return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate(); }
 function refreshTargetHints(){
@@ -1624,6 +1673,8 @@ function importJSON(file){
       S=Object.assign(defState(),st);
       S.assets=Object.assign(defState().assets,S.assets||{});
       normalize();
+      migrateState(parseInt(st.v,10)||1);
+      syncSimAuto(false);
       save(); applyTheme(); renderAll(); renderSettings();
       toast('백업을 불러왔습니다');
     }catch(e){ toast('백업 파일을 읽지 못했습니다'); }
@@ -1676,8 +1727,8 @@ document.addEventListener('click',function(e){
   if(act==='life-open'){ lifeISO=el.getAttribute('data-d'); renderLife(); window.scrollTo(0,0); return; }
 
   if(act==='nw-add'){
-    S.networth.items.push({id:nwId(), name:'', memo:'', value:0, loan:0, fin:false});
-    S.networth.updated=stampNow(); save(); renderNet();
+    S.networth.items.push({id:nwId(), name:'', memo:'', value:0, loan:0, fin:true});
+    S.networth.updated=stampNow(); syncSimAuto(true); save(); renderNet(); renderSimBlock();
     var nms=document.querySelectorAll('#nwList .nwitem .nm');
     if(nms.length){ var last=nms[nms.length-1]; setTimeout(function(){ try{ last.focus({preventScroll:true}); }catch(e){ try{ last.focus(); }catch(e2){} } },40); }
     return;
@@ -1687,13 +1738,15 @@ document.addEventListener('click',function(e){
     if(!dit) return;
     if(!confirm('"'+(dit.name||('항목 '+(di+1)))+'" 항목을 지웁니다. 계속할까요?')) return;
     S.networth.items.splice(di,1);
-    S.networth.updated=stampNow(); save(); renderNet();
+    S.networth.updated=stampNow(); syncSimAuto(true); save(); renderNet(); renderSimBlock();
     toast('항목을 지웠습니다'); return;
   }
   if(act==='nw-chip'){
     var ci=parseInt(el.getAttribute('data-i'),10), cit=S.networth.items[ci];
     if(!cit) return;
-    cit.fin=!cit.fin; save(); renderNwChips(); renderNwSummary(); return;
+    cit.fin=!cit.fin;
+    var csyn=syncSimAuto(true);
+    save(); renderNwChips(); renderNwSummary(); if(csyn) renderSimBlock(); return;
   }
   if(act==='nw-apply'){ applyNwToSim(); return; }
   if(act==='nw-snap'){ addNwSnapshot(); return; }
@@ -1732,13 +1785,17 @@ document.getElementById('cMonth').addEventListener('change',function(){ calM=Num
   },{passive:true});
 })();
 
-// 자산 입력
+// 자산 입력 — 직접 고치면 자동 연동을 끕니다(자산현황 값이 덮어쓰지 않도록)
 $('#aCur').addEventListener('input',function(){
   var v=digits(this.value);
   this.value=v===''?'':comma(parseInt(v,10));
   S.assets.cur=v===''?null:parseInt(v,10);
-  S.assets.updated=todayISO(); save();
-  renderAsset();
+  S.assets.updated=todayISO();
+  if(S.assets.auto){
+    S.assets.auto=false;
+    toast('자동 연동을 껐습니다 · 다시 맞추려면 스위치를 켜세요');
+  }
+  save(); renderSimBlock(); renderNwSummary();
 });
 $('#aAdd').addEventListener('input',function(){
   var v=digits(this.value);
@@ -1755,7 +1812,21 @@ $('#aRate').addEventListener('input',function(){
 // 자산현황 — 서브 탭
 $('#aSeg').addEventListener('click',function(e){
   var b=e.target.closest?e.target.closest('button[data-asub]'):null; if(!b) return;
-  S.assetTab=b.getAttribute('data-asub'); save(); renderAssetSub(); window.scrollTo(0,0);
+  S.assetTab=b.getAttribute('data-asub'); save(); renderAssetSub();
+  if(S.assetTab==='sim') renderSimBlock(); else { renderNet(); renderNwSummary(); }
+  window.scrollTo(0,0);
+});
+
+// 자동 연동 스위치
+$('#aAuto').addEventListener('click',function(){
+  S.assets.auto=!S.assets.auto;
+  if(S.assets.auto){
+    syncSimAuto(true);
+    toast('자산현황 전 항목을 시뮬레이터에 자동 반영합니다');
+  }else{
+    toast('자동 연동을 껐습니다 · 지금 값을 그대로 씁니다');
+  }
+  save(); renderSimBlock(); renderNwSummary();
 });
 
 // 자산현황 — 항목 입력(입력 중에는 목록을 다시 그리지 않아 커서와 포커스가 유지됩니다)
@@ -1776,12 +1847,14 @@ $('#nwList').addEventListener('input',function(e){
     it.memo=String(el.value).slice(0,40);
   }
   S.networth.updated=stampNow();
+  var synced=(f==='value'||f==='loan')? syncSimAuto(true) : false;
   save();
   if(f==='value'||f==='loan'){
     var ne=document.querySelector('#nwList [data-net="'+i+'"]');
     if(ne){ var n=nwNetOf(it); ne.textContent=moneyStr(n); ne.classList.toggle('neg',n<0); }
   }
   if(f==='name') renderNwChips();
+  if(synced) renderSimBlock();
   renderNwSummary();
 });
 
@@ -1883,7 +1956,9 @@ setInterval(function(){
 },1000);
 
 /* ================= 시작 ================= */
-load();
+var oldV=load();
+if(oldV>0&&oldV<4) save();                 // v4 이전 저장본의 칩 기본값을 한 번만 옮깁니다
+if(S.assets.auto&&syncSimAuto(false)) save();
 applyTheme();
 if(!storageOK) setTimeout(function(){ toast('기록 저장이 제한된 환경입니다 · 설정에서 JSON 백업을 써 두세요'); },1400);
 (function(){ var t=todayDate(), c=clampCal(t.getFullYear(),t.getMonth()); calY=c.y; calM=c.m; })();
