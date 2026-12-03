@@ -217,6 +217,28 @@ textarea:focus{border-color:var(--acc)}
 .chartwrap{margin-top:14px}
 .chart{width:100%;height:auto;display:block;overflow:visible}
 
+/* ---------- 시뮬레이터: 자산현황 항목별 내역 ---------- */
+.aitems{display:flex;flex-direction:column;gap:6px}
+.aitem{background:var(--card2);border:1px solid var(--line2);border-radius:12px;padding:8px 10px}
+.aitem .atop{display:flex;align-items:center;gap:8px}
+.aitem .an{flex:1 1 0%;width:0;min-width:0;font-size:13px;font-weight:800;letter-spacing:-.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aitem .anet{font-size:12.5px;font-weight:800;white-space:nowrap;flex:none;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.aitem .anet.neg{color:var(--red)}
+.aitem .amemo,.aitem .akv{display:block;font-size:10.5px;font-weight:600;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aitem .amemo{color:var(--sub)}
+.aitem .akv{color:var(--mute);font-weight:700;font-variant-numeric:tabular-nums}
+.aitem .akv b{font-weight:800;color:var(--sub);font-variant-numeric:tabular-nums}
+.aitem.off .an,.aitem.off .anet,.aitem.off .amemo,.aitem.off .akv{opacity:.5}
+.nwtog{width:38px;height:22px;border-radius:99px;background:var(--track);position:relative;flex:none;
+  border:0;transition:background .18s}
+.nwtog::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;
+  background:#fff;transition:transform .18s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.nwtog.on{background:var(--acc)}
+.nwtog.on::after{transform:translateX(16px)}
+
 /* ---------- 삼원칙 ---------- */
 .pr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line2)}
 .pr:last-of-type{border-bottom:0}
@@ -336,6 +358,7 @@ textarea:focus{border-color:var(--acc)}
   border-top:1px solid var(--line2)}
 .nwsum .k{font-size:11.5px;font-weight:700;color:var(--sub)}
 .nwsum .v{font-size:15.5px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nwsum .v.neg{color:var(--red)}
 .hist{display:flex;flex-direction:column}
 .hrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line2)}
 .hrow:last-child{border-bottom:0;padding-bottom:0}
@@ -438,7 +461,7 @@ textarea:focus{border-color:var(--acc)}
         <p class="note" id="nwHint"></p>
       </div>
 
-      <div class="sec-title"><h2>항목</h2><span id="nwCount">—</span></div>
+      <div class="sec-title" id="nwItemsTop"><h2>항목</h2><span id="nwCount">—</span></div>
       <div class="card">
         <div class="nwitems" id="nwList"></div>
         <button class="btn ghost wide nwadd" data-act="nw-add">＋ 항목 추가</button>
@@ -472,12 +495,27 @@ textarea:focus{border-color:var(--acc)}
         <span class="u">만원</span>
       </div>
       <div class="srow" style="border-bottom:0;padding:10px 0 0">
-        <div class="sl"><b>자산현황 자동 연동</b><span id="aAutoHint">전 항목 순자산을 바로 반영</span></div>
+        <div class="sl"><b>자산현황 자동 연동</b><span id="aAutoHint">고른 항목 순자산을 바로 반영</span></div>
         <div class="sr"><button class="tog on" id="aAuto" role="switch" aria-checked="true" aria-label="자산현황 자동 연동"></button></div>
       </div>
       <div class="gauge" id="aG10"></div>
       <div class="gauge" id="aG60"></div>
-      <p class="note" id="aCurNote">자산현황의 전 항목(부동산·부채 포함) 순가치 합계가 만원 단위로 자동 반영됩니다. 직접 고치면 자동 연동이 꺼집니다.</p>
+      <p class="note" id="aCurNote">자산현황에서 고른 항목(기본 전 항목)의 순가치 합계가 만원 단위로 자동 반영됩니다. 직접 고치면 자동 연동이 꺼집니다.</p>
+    </div>
+
+    <!-- 자산현황 항목별 내역 — 자산현황 화면과 같은 순서·같은 값 -->
+    <div class="card" id="aNwCard">
+      <div class="card-h">
+        <span class="card-t">자산현황 <b>항목별 내역</b></span>
+        <button class="hbtn" data-act="a-nw-edit" style="padding:5px 10px;font-size:11px">자산현황에서 편집 ›</button>
+      </div>
+      <p class="flabel" style="margin:0 0 8px 2px">스위치를 눌러 시뮬레이터에 넣고 뺄 수 있습니다</p>
+      <div class="aitems" id="aNwList"></div>
+      <div class="nwsum">
+        <span class="k">선택 항목 순자산 합계</span>
+        <span class="v" id="aNwSum">0원</span>
+      </div>
+      <p class="note" id="aNwSumNote"></p>
     </div>
 
     <div class="card">
@@ -541,7 +579,7 @@ textarea:focus{border-color:var(--acc)}
   <section class="view" id="v-set">
     <div class="vhead">
       <div>
-        <p class="eyebrow">명퇴시계 v1.3</p>
+        <p class="eyebrow">명퇴시계 v1.4</p>
         <h1 class="vtitle">설정</h1>
       </div>
     </div>
@@ -1241,10 +1279,10 @@ function renderSimBlock(){
     : (S.assets.updated? (S.assets.updated.replace(/-/g,'.')+' 기준') : '직접 입력');
   var tg=$('#aAuto'), th=$('#aAutoHint');
   if(tg){ tg.classList.toggle('on',!!S.assets.auto); tg.setAttribute('aria-checked',S.assets.auto?'true':'false'); }
-  if(th) th.textContent = S.assets.auto? '전 항목 순자산을 바로 반영' : '끔 · 직접 넣은 값 사용';
+  if(th) th.textContent = S.assets.auto? '고른 항목 순자산을 바로 반영' : '끔 · 직접 넣은 값 사용';
   var note=$('#aCurNote');
   if(note) note.innerHTML = S.assets.auto
-    ? '자산현황의 전 항목(부동산·명예퇴직금·부채 포함) 순가치 합계가 만원 단위로 자동 반영됩니다. 여기 숫자를 직접 고치면 자동 연동이 꺼집니다.'
+    ? '자산현황에서 고른 항목(기본 전 항목 · 부동산·명예퇴직금·부채 포함)의 순가치 합계가 만원 단위로 자동 반영됩니다. 여기 숫자를 직접 고치면 자동 연동이 꺼집니다.'
     : '자동 연동이 꺼져 있어 직접 넣은 값을 씁니다. 자산현황과 다시 맞추려면 위 스위치를 켜세요.';
   var c=cur||0;
   $('#aG10').innerHTML=gaugeHTML('1차 목표 '+fmtShort(T1),T1,c);
@@ -1279,6 +1317,7 @@ function renderSimBlock(){
     $('#aNeed').innerHTML=fmtShort(T2)+'을 '+koDate(ref)+'까지 만들려면 연 '+pr.rate+'% 가정에서 매월 <b>'+fmtMan(Math.ceil(need/10)*10)+'원</b>이 필요합니다(지금 계획은 월 '+fmtShort(pr.add)+').';
   }
   $('#aChart').innerHTML=chartSVG(pr);
+  renderSimNw();
 
   $('#aGoals').innerHTML=GOALS.map(function(g){
     var v=valueAt(pr,g.date), l=dayDiff(todayISO(),g.date);
@@ -1287,6 +1326,40 @@ function renderSimBlock(){
       '<div class="tx"><b>'+g.label+' · '+koDate(g.date)+'</b><span>'+(l>0?'D-'+comma(l):(l===0?'D-DAY':'완료'))+' · '+fmtShort(T1)+'의 '+ratio+'%</span></div>'+
       '<div class="rt">'+fmtShort(v)+'</div></div>';
   }).join('');
+}
+/* 시뮬레이터 — 자산현황 항목별 내역. 자산현황과 같은 순서·같은 값을 그대로 보여 주고,
+   스위치로 계산 포함 여부(항목의 fin)를 그 자리에서 바꿉니다. */
+function renderSimNw(){
+  var box=$('#aNwList'); if(!box) return;
+  var its=S.networth.items||[];
+  if(!its.length){
+    box.innerHTML='<p class="note" style="margin:0">자산현황에 항목이 없습니다. 오른쪽 위 <b>자산현황에서 편집</b>을 눌러 추가해 주세요.</p>';
+  }else{
+    box.innerHTML=its.map(function(it,i){
+      var n=nwNetOf(it), on=!!it.fin, nm=it.name||('항목 '+(i+1));
+      return '<div class="aitem'+(on?'':' off')+'">'
+        +'<div class="atop">'
+        +'<b class="an">'+esc(nm)+'</b>'
+        +'<span class="anet'+(n<0?' neg':'')+'">'+moneyStr(n)+'원</span>'
+        +'<button class="nwtog'+(on?' on':'')+'" data-act="a-nw-toggle" data-i="'+i+'" role="switch" aria-checked="'+(on?'true':'false')+'" aria-label="'+esc(nm)+' 시뮬레이터 포함"></button>'
+        +'</div>'
+        +(it.memo? '<span class="amemo">'+esc(it.memo)+'</span>':'')
+        +'<span class="akv">가치 <b>'+moneyStr(it.value||0)+'</b> · 대출 <b>'+moneyStr(it.loan||0)+'</b></span>'
+        +'</div>';
+    }).join('');
+  }
+  var f=finTotals(), man=Math.round(f.net/10000);
+  var sum=$('#aNwSum');
+  if(sum){ sum.textContent=comma(f.net)+'원'; sum.classList.toggle('neg',f.net<0); }
+  var note=$('#aNwSumNote'); if(!note) return;
+  var head=(its.length? (f.n+' / '+its.length+'개 포함 · 만원 단위 <b>'+comma(man)+'만원</b>') : '');
+  if(!nwHasData()){
+    note.innerHTML='아직 넣은 금액이 없습니다. 자산현황에서 가치·대출을 넣으면 이 목록과 합계에 그대로 들어옵니다.';
+  }else if(S.assets.auto){
+    note.innerHTML=head+'. 위 <b>현재 총 순자산</b> '+comma(S.assets.cur||0)+'만원과 같은 값이 계산에 들어갑니다.';
+  }else{
+    note.innerHTML=head+'. 지금은 자동 연동이 꺼져 있어 위 현재 총 순자산('+((S.assets.cur==null)?'비어 있음':comma(S.assets.cur)+'만원')+')을 그대로 씁니다. 위 자동 연동 스위치를 켜면 이 합계로 맞춰집니다.';
+  }
 }
 function gaugeHTML(label,target,cur){
   cur=Number(cur)||0;
@@ -1625,7 +1698,7 @@ function renderSettings(){
   refreshTargetHints();
   $('#sGoalsNote').textContent=GOALS.map(function(g){ return g.short+' '+dotDate(g.date); }).join(' · ');
   var n=Object.keys(HOLIDAYS).length;
-  $('#sVer').innerHTML='빌드 2026.12.03 · 자산현황 전 항목(부동산·부채 포함) 시뮬레이터 자동 연동 · 목표 커스터마이징 · 공휴일 데이터 <b>'+n+'일</b> (2026.12~2037.1, 음력·대체공휴일 포함).<br>2028년 이후 공휴일은 현행 규정으로 계산한 예상치라 정부 발표에 따라 달라질 수 있습니다. 임시공휴일·선거일은 넣지 않았습니다.';
+  $('#sVer').innerHTML='빌드 2026.12.03 · 목표 시뮬레이터에 자산현황 항목별 내역(가치·대출·순가치·포함 스위치) 추가 · 자산현황 전 항목 자동 연동 · 목표 커스터마이징 · 공휴일 데이터 <b>'+n+'일</b> (2026.12~2037.1, 음력·대체공휴일 포함).<br>2028년 이후 공휴일은 현행 규정으로 계산한 예상치라 정부 발표에 따라 달라질 수 있습니다. 임시공휴일·선거일은 넣지 않았습니다.';
 }
 function dotDate(iso){ var d=s2d(iso); return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate(); }
 function refreshTargetHints(){
@@ -1746,7 +1819,25 @@ document.addEventListener('click',function(e){
     if(!cit) return;
     cit.fin=!cit.fin;
     var csyn=syncSimAuto(true);
-    save(); renderNwChips(); renderNwSummary(); if(csyn) renderSimBlock(); return;
+    save(); renderNwChips(); renderNwSummary(); if(csyn) renderSimBlock(); else renderSimNw(); return;
+  }
+  if(act==='a-nw-toggle'){
+    var ai=parseInt(el.getAttribute('data-i'),10), ait=S.networth.items[ai];
+    if(!ait) return;
+    ait.fin=!ait.fin;
+    var reOn=false;
+    if(!S.assets.auto){ S.assets.auto=true; reOn=true; }   // 여기서 조절하면 자동 연동으로 바로 맞춥니다
+    if(nwHasData()) syncSimAuto(true);
+    save(); renderSimBlock(); renderNwChips(); renderNwSummary();
+    if(reOn) toast('자산현황 자동 연동을 켜고 선택한 항목 합계로 맞췄습니다');
+    return;
+  }
+  if(act==='a-nw-edit'){
+    S.assetTab='now'; save(); renderAssetSub(); renderNet(); renderNwSummary();
+    var top=document.getElementById('nwItemsTop');
+    if(top){ try{ top.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e2){ window.scrollTo(0,0); } }
+    else window.scrollTo(0,0);
+    return;
   }
   if(act==='nw-apply'){ applyNwToSim(); return; }
   if(act==='nw-snap'){ addNwSnapshot(); return; }
@@ -1854,7 +1945,7 @@ $('#nwList').addEventListener('input',function(e){
     if(ne){ var n=nwNetOf(it); ne.textContent=moneyStr(n); ne.classList.toggle('neg',n<0); }
   }
   if(f==='name') renderNwChips();
-  if(synced) renderSimBlock();
+  if(synced) renderSimBlock(); else renderSimNw();
   renderNwSummary();
 });
 
