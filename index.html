@@ -1370,7 +1370,8 @@ function renderNwSummary(){
   $('#nwApplyHint').innerHTML=(f.net>0
       ? '만원 단위로 바꾸면 <b>'+comma(Math.round(f.net/10000))+'만원</b>입니다.'
       : '반영할 금액이 없습니다. 위에서 항목을 골라 주세요.')
-    +' 지금 시뮬레이터 값은 '+(cur==null||cur===''?'비어 있음':comma(cur)+'만원')+'입니다'+(f.n?' · '+f.n+'개 항목 선택':'')+'.';
+    +' 지금 시뮬레이터 값은 '+((cur==null||cur==='')? '아직 비어 있습니다' : comma(cur)+'만원입니다')
+    +(f.n?' · '+f.n+'개 항목 선택':'')+'.';
   $('#nwHint').innerHTML=(tot.value===0&&tot.loan===0)
     ? '항목 순서는 사진과 같게 두었습니다. 가치와 대출만 넣으면 순가치·총계가 바로 계산됩니다.'
     : '순가치 = 가치 − 대출. 총계는 모든 항목의 합계입니다.';
@@ -1449,8 +1450,8 @@ function applyNwToSim(){
   var f=finTotals();
   if(f.net<=0){ toast('반영할 금액이 없습니다. 항목을 골라 주세요'); return; }
   var man=Math.round(f.net/10000);
-  S.assets.cur=man; S.assets.updated=todayISO(); save();
-  renderAsset();
+  S.assets.cur=man; S.assets.updated=todayISO(); S.assetTab='sim'; save();
+  renderAsset(); window.scrollTo(0,0);
   toast('시뮬레이터 금융자산을 '+comma(man)+'만원으로 바꿨습니다');
 }
 function addNwSnapshot(){
