@@ -294,6 +294,61 @@ textarea:focus{border-color:var(--acc)}
   background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:800;padding:9px 15px;border-radius:99px;
   opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:90;max-width:86vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---------- 자산현황 ---------- */
+.asub{display:none}
+.asub.on{display:block;animation:fade .22s ease}
+.nwbig{display:flex;align-items:baseline;gap:5px;margin:4px 0 7px}
+.nwbig b{font-size:30px;font-weight:800;letter-spacing:-.045em;line-height:1.08;font-variant-numeric:tabular-nums}
+.nwbig span{font-size:13px;font-weight:800;color:var(--sub)}
+.nwmeta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--sub);font-weight:700}
+.nwmeta b{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.nwitems{display:flex;flex-direction:column;gap:8px}
+.nwitem{background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:9px 10px}
+.nwitem .top{display:flex;align-items:center;gap:7px}
+.nwitem .nm{flex:1 1 0%;width:0;min-width:0;background:none;border:0;outline:none;font-size:14px;font-weight:800;letter-spacing:-.01em;padding:2px 0}
+.nwitem .nm::placeholder{color:var(--mute);font-weight:700}
+.nwitem .net{font-size:13.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nwitem .net.neg{color:var(--red)}
+.nwitem .memo{width:100%;background:none;border:0;outline:none;font-size:11.5px;color:var(--sub);font-weight:600;padding:1px 0 0;letter-spacing:0}
+.nwitem .memo::placeholder{color:var(--mute)}
+.xbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card);
+  color:var(--mute);font-size:11px;font-weight:800;flex:none;display:flex;align-items:center;justify-content:center;line-height:1}
+.xbtn:active{transform:scale(.94)}
+.nwfields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+.nwf{display:flex;align-items:center;gap:5px;background:var(--input);border:1px solid var(--line);border-radius:9px;
+  padding:6px 8px;min-width:0}
+.nwf .k{font-size:10px;font-weight:800;color:var(--mute);flex:none}
+.nwf input{flex:1 1 0%;width:0;min-width:0;background:none;border:0;outline:none;font-size:12.5px;font-weight:800;
+  text-align:right;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nwf:focus-within{border-color:var(--acc)}
+.nwadd{margin-top:9px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.nchip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;padding:6px 9px;border-radius:9px;
+  border:1px solid var(--line);background:var(--card2);color:var(--sub);max-width:100%}
+.nchip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:112px}
+.nchip i{width:11px;height:11px;border-radius:3.5px;border:1.5px solid var(--mute);display:block;position:relative;flex:none}
+.nchip.on{background:var(--acc-soft);border-color:transparent;color:var(--acc-ink)}
+[data-theme="dark"] .nchip.on{color:var(--acc)}
+.nchip.on i{background:var(--acc);border-color:var(--acc)}
+.nchip.on i::after{content:"";position:absolute;left:2.6px;top:1px;width:4px;height:6.5px;
+  border:1.4px solid var(--card);border-top:0;border-left:0;transform:rotate(42deg)}
+.nwsum{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:11px;padding-top:10px;
+  border-top:1px solid var(--line2)}
+.nwsum .k{font-size:11.5px;font-weight:700;color:var(--sub)}
+.nwsum .v{font-size:15.5px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.hist{display:flex;flex-direction:column}
+.hrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.hrow:last-child{border-bottom:0;padding-bottom:0}
+.hrow .hd{font-size:11px;font-weight:800;color:var(--sub);width:74px;flex:none;line-height:1.3}
+.hrow .hv{flex:1 1 0%;min-width:0;text-align:right;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow .hd2{font-size:10px;font-weight:800;width:62px;text-align:right;flex:none;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.hd2.up{color:var(--acc)}
+.hd2.dn{color:var(--red)}
+.hbar{display:flex;align-items:flex-end;gap:4px;height:54px;margin:2px 0 6px}
+.hbar>i{flex:1;background:var(--acc-soft);border-radius:4px 4px 0 0;min-height:3px}
+.hbar>i.on{background:var(--acc)}
 @media (max-width:359px){ .big b{font-size:52px} .day{height:48px} .day .hn{display:none} }
 @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 </style>
@@ -366,7 +421,51 @@ textarea:focus{border-color:var(--acc)}
       </div>
     </div>
 
-    <div class="card">
+    <div class="seg" id="aSeg">
+      <button data-asub="now" class="on">자산현황</button>
+      <button data-asub="sim">목표 시뮬레이터</button>
+    </div>
+
+    <!-- ===== 현재 자산현황 ===== -->
+    <div class="asub on" id="asub-now">
+      <div class="card" style="margin-top:12px">
+        <div class="card-h"><span class="card-t">현재 <b>순자산</b></span><span class="card-t" id="nwStamp">—</span></div>
+        <div class="nwbig"><b id="nwNet">0</b><span>원</span></div>
+        <div class="nwmeta">
+          <span>총 가치 <b id="nwVal">0</b>원</span>
+          <span>총 대출 <b id="nwLoan">0</b>원</span>
+        </div>
+        <p class="note" id="nwHint"></p>
+      </div>
+
+      <div class="sec-title"><h2>항목</h2><span id="nwCount">—</span></div>
+      <div class="card">
+        <div class="nwitems" id="nwList"></div>
+        <button class="btn ghost wide nwadd" data-act="nw-add">＋ 항목 추가</button>
+      </div>
+
+      <div class="sec-title"><h2>시뮬레이터에 반영</h2><span>만원 단위</span></div>
+      <div class="card">
+        <p class="flabel">반영할 항목 — 눌러서 고르세요</p>
+        <div class="chips" id="nwChips"></div>
+        <div class="nwsum"><span class="k">선택한 항목 순가치 합계</span><span class="v" id="nwFinSum">0원</span></div>
+        <button class="btn primary wide" style="margin-top:10px" data-act="nw-apply">시뮬레이터 현재 금융자산에 반영</button>
+        <p class="note" id="nwApplyHint"></p>
+      </div>
+
+      <div class="sec-title"><h2>업데이트 이력</h2><span id="nwHistCount">—</span></div>
+      <div class="card">
+        <button class="btn wide" data-act="nw-snap">이력에 남기기</button>
+        <div id="nwHist" style="margin-top:10px"></div>
+        <p class="note">날짜별 총계 스냅샷입니다. 같은 날 다시 남기면 그날 값이 최신으로 바뀝니다.</p>
+      </div>
+
+      <p class="note">입력한 금액·메모는 이 기기 브라우저에만 저장되고, 공개 앱 코드에는 들어가지 않습니다.</p>
+    </div>
+
+    <!-- ===== 목표 시뮬레이터 ===== -->
+    <div class="asub" id="asub-sim">
+    <div class="card" style="margin-top:12px">
       <div class="card-h"><span class="card-t">현재 <b>금융자산</b></span><span class="card-t" id="aStamp">—</span></div>
       <div class="field" id="aCurField">
         <input id="aCur" type="text" inputmode="numeric" placeholder="0" aria-label="현재 금융자산">
@@ -398,6 +497,7 @@ textarea:focus{border-color:var(--acc)}
       <div class="card-h"><span class="card-t">3대 일정 시점 <b>예상 자산</b></span></div>
       <div class="rows" id="aGoals"></div>
       <p class="note">단순 복리 가정입니다. 세금·수수료·물가상승은 반영하지 않았고, 수익률이 일정하다고 본 계산이니 참고용으로만 보세요.</p>
+    </div>
     </div>
   </section>
 
@@ -437,7 +537,7 @@ textarea:focus{border-color:var(--acc)}
   <section class="view" id="v-set">
     <div class="vhead">
       <div>
-        <p class="eyebrow">명퇴시계 v1.1</p>
+        <p class="eyebrow">명퇴시계 v1.2</p>
         <h1 class="vtitle">설정</h1>
       </div>
     </div>
@@ -520,7 +620,7 @@ textarea:focus{border-color:var(--acc)}
       </div>
       <input type="file" id="sFile" accept="application/json,.json" style="display:none">
       <button class="btn ghost wide" id="sReset" style="margin-top:8px;color:var(--red)">모든 데이터 지우기</button>
-      <p class="note">메모·자산·삼원칙 기록은 이 브라우저에만 저장됩니다. 브라우저 데이터를 지우거나 기기를 바꾸면 사라지니 가끔 내보내 두세요.</p>
+      <p class="note">메모·자산현황(항목과 업데이트 이력)·시뮬레이터·삼원칙 기록은 이 브라우저에만 저장됩니다. 내보내기 파일에 자산현황과 이력도 함께 담기고, 가져오기로 그대로 복원됩니다. 브라우저 데이터를 지우거나 기기를 바꾸면 사라지니 가끔 내보내 두세요.</p>
     </div>
 
     <div class="card">
@@ -657,11 +757,74 @@ var PR=[
   {k:'d',no:'③',name:'일상',desc:'평범한 루틴이 나를 지킨다'}
 ];
 
+/* ================= 현재 자산현황 ================= */
+/* 기본 8개 항목 — 사진(자산현황 표)의 순서를 그대로 따릅니다.
+   금액은 전부 0원에서 시작하고, 사용자가 앱에서 넣은 값만 이 기기에 저장됩니다. */
+var DEF_NW=[
+  {name:'부동산',           fin:false},
+  {name:'공제회',           fin:true },
+  {name:'연금',             fin:true },
+  {name:'명예퇴직금(예상)', fin:false},
+  {name:'개인연금',         fin:true },
+  {name:'주식계좌',         fin:true },
+  {name:'코인계좌',         fin:true },
+  {name:'부채(신용대출)',   fin:false}
+];
+var nwSeq=0;
+function nwId(){ nwSeq++; return 'w'+Date.now().toString(36)+nwSeq.toString(36); }
+function defNetworth(){
+  return {
+    items:DEF_NW.map(function(x){ return {id:nwId(), name:x.name, memo:'', value:0, loan:0, fin:x.fin}; }),
+    updated:null,
+    history:[]
+  };
+}
+function nwMoney(v){
+  var n=Math.round(Number(v)||0);
+  if(!isFinite(n)||n<0) n=0;
+  return Math.min(n,999999999999);
+}
+function nwStampOK(s){ return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(s||'')); }
+function normNet(src){
+  var out=defNetworth();
+  if(!src||typeof src!=='object') return out;
+  var items=[];
+  if(Array.isArray(src.items)){
+    src.items.slice(0,40).forEach(function(o){
+      if(!o||typeof o!=='object') return;
+      items.push({
+        id:(typeof o.id==='string'&&o.id)?o.id.slice(0,24):nwId(),
+        name:String(o.name==null?'':o.name).replace(/[<>&"']/g,'').replace(/\s+/g,' ').trim().slice(0,20),
+        memo:String(o.memo==null?'':o.memo).replace(/[<>&"']/g,'').replace(/\s+/g,' ').trim().slice(0,40),
+        value:nwMoney(o.value),
+        loan:nwMoney(o.loan),
+        fin:!!o.fin
+      });
+    });
+  }
+  out.items=Array.isArray(src.items)? items : out.items;
+  if(nwStampOK(src.updated)) out.updated=String(src.updated).slice(0,16);
+  if(Array.isArray(src.history)){
+    var seen={};
+    src.history.slice(0,80).forEach(function(h){
+      if(!h||typeof h!=='object'||!nwStampOK(h.t)) return;
+      var t=String(h.t).slice(0,16);
+      if(seen[t]) return; seen[t]=1;
+      var v=nwMoney(h.value), l=nwMoney(h.loan);
+      out.history.push({t:t, value:v, loan:l, net:v-l});
+    });
+  }
+  out.history.sort(function(a,b){ return a.t<b.t?1:(a.t>b.t?-1:0); });
+  out.history=out.history.slice(0,60);
+  return out;
+}
+
 /* ================= 상태 ================= */
 function defState(){
-  return {v:2, theme:'dark', start:'2026-11-20', payDay:25, mainGoal:'g1', birth:'',
+  return {v:3, theme:'dark', start:'2026-11-20', payDay:25, mainGoal:'g1', birth:'',
           goals:defGoals(), targets:{t1:DEF_T1, t2:DEF_T2},
           assets:{cur:null, add:100, rate:5, updated:null},
+          networth:defNetworth(), assetTab:'now',
           memos:{}, life:{}};
 }
 function normGoals(src){
@@ -686,6 +849,8 @@ function normTargets(src){
 function normalize(){
   S.goals=normGoals(S.goals);
   S.targets=normTargets(S.targets);
+  S.networth=normNet(S.networth);
+  if(S.assetTab!=='now'&&S.assetTab!=='sim') S.assetTab='now';
   buildGoals();
 }
 var S=defState();
@@ -1087,6 +1252,8 @@ function renderAsset(){
       '<div class="tx"><b>'+g.label+' · '+koDate(g.date)+'</b><span>'+(l>0?'D-'+comma(l):(l===0?'D-DAY':'완료'))+' · '+fmtShort(T1)+'의 '+ratio+'%</span></div>'+
       '<div class="rt">'+fmtShort(v)+'</div></div>';
   }).join('');
+  renderNet();
+  renderAssetSub();
 }
 function gaugeHTML(label,target,cur){
   var p=Math.min(100,cur/target*100), rem=Math.max(0,target-cur);
@@ -1149,6 +1316,155 @@ function chartSVG(pr){
   svg+='<line x1="'+L+'" y1="'+base.toFixed(1)+'" x2="'+(W-R)+'" y2="'+base.toFixed(1)+'" stroke="var(--line)"/>';
   svg+='</svg>';
   return svg;
+}
+
+function nwTotals(){
+  var v=0,l=0,its=S.networth.items||[];
+  for(var i=0;i<its.length;i++){ v+=its[i].value||0; l+=its[i].loan||0; }
+  return {value:v, loan:l, net:v-l};
+}
+function nwNetOf(it){ return (it.value||0)-(it.loan||0); }
+function finTotals(){
+  var v=0,l=0,n=0,its=S.networth.items||[];
+  for(var i=0;i<its.length;i++){ if(its[i].fin){ v+=its[i].value||0; l+=its[i].loan||0; n++; } }
+  return {value:v, loan:l, net:v-l, n:n};
+}
+function stampNow(){
+  var d=new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+}
+function stampTxt(s){
+  if(!s) return '—';
+  s=String(s); var day=s.slice(0,10), hm=s.slice(11,16);
+  if(day===todayISO()) return '오늘 '+hm;
+  if(day===d2s(addDays(todayDate(),-1))) return '어제 '+hm;
+  return day.slice(2).replace(/-/g,'.')+' '+hm;
+}
+function moneyStr(n){ n=Math.round(Number(n)||0); return (n<0?'-':'')+comma(Math.abs(n)); }
+/* 입력 중에도 쉼표를 넣고 커서 위치를 숫자 기준으로 되돌립니다 */
+function fmtMoneyInput(el){
+  var raw=String(el.value||'');
+  var pos=(typeof el.selectionStart==='number')?el.selectionStart:raw.length;
+  var before=digits(raw.slice(0,pos)).length;
+  var d=digits(raw).replace(/^0+(?=\d)/,'').slice(0,12);
+  var out=d?comma(parseInt(d,10)):'';
+  el.value=out;
+  try{
+    if(!d){ el.setSelectionRange(0,0); return; }
+    var idx=0, seen=0;
+    while(idx<out.length && seen<before){
+      var c=out.charCodeAt(idx); if(c>=48&&c<=57) seen++;
+      idx++;
+    }
+    el.setSelectionRange(idx,idx);
+  }catch(e){}
+}
+function renderNwSummary(){
+  var n=$('#nwNet'); if(!n) return;
+  var tot=nwTotals(), f=finTotals(), cur=S.assets.cur;
+  n.textContent=comma(tot.net);
+  $('#nwVal').textContent=comma(tot.value);
+  $('#nwLoan').textContent=comma(tot.loan);
+  $('#nwStamp').textContent=S.networth.updated? (stampTxt(S.networth.updated)+' 기준') : '아직 입력 전';
+  $('#nwFinSum').textContent=comma(f.net)+'원';
+  $('#nwApplyHint').innerHTML=(f.net>0
+      ? '만원 단위로 바꾸면 <b>'+comma(Math.round(f.net/10000))+'만원</b>입니다.'
+      : '반영할 금액이 없습니다. 위에서 항목을 골라 주세요.')
+    +' 지금 시뮬레이터 값은 '+(cur==null||cur===''?'비어 있음':comma(cur)+'만원')+'입니다'+(f.n?' · '+f.n+'개 항목 선택':'')+'.';
+  $('#nwHint').innerHTML=(tot.value===0&&tot.loan===0)
+    ? '항목 순서는 사진과 같게 두었습니다. 가치와 대출만 넣으면 순가치·총계가 바로 계산됩니다.'
+    : '순가치 = 가치 − 대출. 총계는 모든 항목의 합계입니다.';
+}
+function renderNwList(){
+  var box=$('#nwList'); if(!box) return;
+  var its=S.networth.items||[];
+  $('#nwCount').textContent=its.length+'개';
+  box.innerHTML=its.length? its.map(function(it,i){
+    var n=nwNetOf(it);
+    return '<div class="nwitem" data-i="'+i+'">'
+      +'<div class="top">'
+      +'<input class="nm" type="text" maxlength="20" value="'+esc(it.name)+'" placeholder="항목 이름" aria-label="'+(i+1)+'번 항목 이름" data-nwf="name">'
+      +'<span class="net'+(n<0?' neg':'')+'" data-net="'+i+'">'+moneyStr(n)+'</span>'
+      +'<button class="xbtn" data-act="nw-del" data-i="'+i+'" aria-label="'+esc(it.name||('항목 '+(i+1)))+' 삭제">✕</button>'
+      +'</div>'
+      +'<input class="memo" type="text" maxlength="40" value="'+esc(it.memo)+'" placeholder="세부 기관·메모 (선택)" aria-label="'+(i+1)+'번 항목 메모" data-nwf="memo">'
+      +'<div class="nwfields">'
+      +'<label class="nwf"><span class="k">가치</span><input type="text" inputmode="numeric" value="'+(it.value?comma(it.value):'')+'" placeholder="0" aria-label="'+(i+1)+'번 항목 가치(원)" data-nwf="value"></label>'
+      +'<label class="nwf"><span class="k">대출</span><input type="text" inputmode="numeric" value="'+(it.loan?comma(it.loan):'')+'" placeholder="0" aria-label="'+(i+1)+'번 항목 대출(원)" data-nwf="loan"></label>'
+      +'</div></div>';
+  }).join('') : '<p class="note" style="margin:0">항목이 없습니다. 아래에서 추가해 주세요.</p>';
+  renderNwChips();
+}
+function renderNwChips(){
+  var box=$('#nwChips'); if(!box) return;
+  box.innerHTML=(S.networth.items||[]).map(function(it,i){
+    return '<button class="nchip '+(it.fin?'on':'')+'" data-act="nw-chip" data-i="'+i+'" aria-pressed="'+(it.fin?'true':'false')+'">'
+      +'<i></i><span>'+esc(it.name||('항목 '+(i+1)))+'</span></button>';
+  }).join('');
+}
+function renderNwHist(){
+  var box=$('#nwHist'); if(!box) return;
+  var h=S.networth.history||[];
+  $('#nwHistCount').textContent=h.length? h.length+'회':'—';
+  if(!h.length){
+    box.innerHTML='<p class="note" style="margin:0">아직 이력이 없습니다. 값을 넣고 위 버튼을 누르면 그날 총계가 날짜와 함께 남습니다.</p>';
+    return;
+  }
+  var bars='';
+  if(h.length>1){
+    var arr=h.slice(0,14).slice().reverse();
+    var lo=Infinity, hi=-Infinity;
+    arr.forEach(function(x){ if(x.net<lo) lo=x.net; if(x.net>hi) hi=x.net; });
+    var span=Math.max(1,hi-lo);
+    bars='<div class="hbar">'+arr.map(function(x,k){
+      var pct=10+Math.round((x.net-lo)/span*90);
+      return '<i class="'+(k===arr.length-1?'on':'')+'" style="height:'+pct+'%" title="'+stampTxt(x.t)+' · '+comma(x.net)+'원"></i>';
+    }).join('')+'</div>';
+  }
+  box.innerHTML=bars+'<div class="hist">'+h.map(function(x,idx){
+    var prev=h[idx+1], d=prev? (x.net-prev.net) : null;
+    var dtxt = d==null? '—' : (d===0? '변동 없음' : (d>0?'+':'-')+comma(Math.abs(d)));
+    var cls = d==null? '' : (d>0?'up':(d<0?'dn':''));
+    return '<div class="hrow"><span class="hd">'+stampTxt(x.t)+'</span>'
+      +'<span class="hv">'+comma(x.net)+'원</span>'
+      +'<span class="hd2 '+cls+'">'+dtxt+'</span>'
+      +'<button class="xbtn" data-act="nw-hdel" data-t="'+x.t+'" aria-label="'+stampTxt(x.t)+' 이력 삭제">✕</button></div>';
+  }).join('')+'</div>';
+}
+function renderNet(){
+  renderNwSummary();
+  renderNwList();
+  renderNwHist();
+}
+function renderAssetSub(){
+  var k=S.assetTab==='sim'?'sim':'now';
+  Array.prototype.forEach.call(document.querySelectorAll('#aSeg button'),function(b){
+    b.classList.toggle('on',b.getAttribute('data-asub')===k);
+  });
+  var a=$('#asub-now'), s=$('#asub-sim');
+  if(a) a.classList.toggle('on',k==='now');
+  if(s) s.classList.toggle('on',k==='sim');
+}
+function applyNwToSim(){
+  var f=finTotals();
+  if(f.net<=0){ toast('반영할 금액이 없습니다. 항목을 골라 주세요'); return; }
+  var man=Math.round(f.net/10000);
+  S.assets.cur=man; S.assets.updated=todayISO(); save();
+  renderAsset();
+  toast('시뮬레이터 금융자산을 '+comma(man)+'만원으로 바꿨습니다');
+}
+function addNwSnapshot(){
+  var tot=nwTotals();
+  if(tot.value===0&&tot.loan===0){ toast('금액을 먼저 넣어 주세요'); return; }
+  var t=stampNow(), day=t.slice(0,10);
+  var h=S.networth.history||[], idx=-1;
+  for(var i=0;i<h.length;i++) if(h[i].t.slice(0,10)===day){ idx=i; break; }
+  var rec={t:t, value:tot.value, loan:tot.loan, net:tot.net};
+  if(idx>=0) h[idx]=rec; else h.push(rec);
+  h.sort(function(a,b){ return a.t<b.t?1:(a.t>b.t?-1:0); });
+  S.networth.history=h.slice(0,60);
+  S.networth.updated=t; save(); renderNet();
+  toast('오늘('+day.slice(2).replace(/-/g,'.')+') 총계를 이력에 남겼습니다');
 }
 
 /* ================= 삼원칙 ================= */
@@ -1259,7 +1575,7 @@ function renderSettings(){
   refreshTargetHints();
   $('#sGoalsNote').textContent=GOALS.map(function(g){ return g.short+' '+dotDate(g.date); }).join(' · ');
   var n=Object.keys(HOLIDAYS).length;
-  $('#sVer').innerHTML='빌드 2026.11.22 · 목표 일정·자산 커스터마이징 · 공휴일 데이터 <b>'+n+'일</b> (2026.12~2037.1, 음력·대체공휴일 포함).<br>2028년 이후 공휴일은 현행 규정으로 계산한 예상치라 정부 발표에 따라 달라질 수 있습니다. 임시공휴일·선거일은 넣지 않았습니다.';
+  $('#sVer').innerHTML='빌드 2026.12.03 · 현재 자산현황(항목·순가치·업데이트 이력)·목표 커스터마이징 · 공휴일 데이터 <b>'+n+'일</b> (2026.12~2037.1, 음력·대체공휴일 포함).<br>2028년 이후 공휴일은 현행 규정으로 계산한 예상치라 정부 발표에 따라 달라질 수 있습니다. 임시공휴일·선거일은 넣지 않았습니다.';
 }
 function dotDate(iso){ var d=s2d(iso); return d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate(); }
 function refreshTargetHints(){
@@ -1287,7 +1603,7 @@ function setGoalDate(i,val){
   toast(dup>1? '같은 날짜를 쓰는 일정이 있습니다' : GOALS[i].label+' 일정을 '+koDate(val)+'로 옮겼습니다');
 }
 function exportJSON(){
-  var payload={app:'명퇴시계', version:1, exportedAt:new Date().toISOString(), state:S};
+  var payload={app:'명퇴시계', version:2, exportedAt:new Date().toISOString(), state:S};
   var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -1303,7 +1619,7 @@ function importJSON(file){
       var o=JSON.parse(String(fr.result));
       var st=o.state||o;
       if(!st||typeof st!=='object') throw new Error('bad');
-      if(!st.memos&&!st.life&&!st.assets) throw new Error('bad');
+      if(!st.memos&&!st.life&&!st.assets&&!st.networth) throw new Error('bad');
       S=Object.assign(defState(),st);
       S.assets=Object.assign(defState().assets,S.assets||{});
       normalize();
@@ -1357,6 +1673,35 @@ document.addEventListener('click',function(e){
   if(act==='life-next'){ var nx=d2s(addDays(s2d(lifeISO),1)); lifeISO=nx>todayISO()?todayISO():nx; renderLife(); return; }
   if(act==='life-today'){ lifeISO=todayISO(); renderLife(); return; }
   if(act==='life-open'){ lifeISO=el.getAttribute('data-d'); renderLife(); window.scrollTo(0,0); return; }
+
+  if(act==='nw-add'){
+    S.networth.items.push({id:nwId(), name:'', memo:'', value:0, loan:0, fin:false});
+    S.networth.updated=stampNow(); save(); renderNet();
+    var nms=document.querySelectorAll('#nwList .nwitem .nm');
+    if(nms.length){ var last=nms[nms.length-1]; setTimeout(function(){ try{ last.focus({preventScroll:true}); }catch(e){ try{ last.focus(); }catch(e2){} } },40); }
+    return;
+  }
+  if(act==='nw-del'){
+    var di=parseInt(el.getAttribute('data-i'),10), dit=S.networth.items[di];
+    if(!dit) return;
+    if(!confirm('"'+(dit.name||('항목 '+(di+1)))+'" 항목을 지웁니다. 계속할까요?')) return;
+    S.networth.items.splice(di,1);
+    S.networth.updated=stampNow(); save(); renderNet();
+    toast('항목을 지웠습니다'); return;
+  }
+  if(act==='nw-chip'){
+    var ci=parseInt(el.getAttribute('data-i'),10), cit=S.networth.items[ci];
+    if(!cit) return;
+    cit.fin=!cit.fin; save(); renderNwChips(); renderNwSummary(); return;
+  }
+  if(act==='nw-apply'){ applyNwToSim(); return; }
+  if(act==='nw-snap'){ addNwSnapshot(); return; }
+  if(act==='nw-hdel'){
+    var ht=el.getAttribute('data-t');
+    if(!confirm('이 이력 기록을 지웁니다. 계속할까요?')) return;
+    S.networth.history=(S.networth.history||[]).filter(function(x){ return x.t!==ht; });
+    save(); renderNwHist(); toast('이력을 지웠습니다'); return;
+  }
 });
 
 document.getElementById('scrim').addEventListener('click',closeSheet);
@@ -1404,6 +1749,39 @@ $('#aRate').addEventListener('input',function(){
   if((v.match(/\./g)||[]).length>1) v=v.slice(0,v.lastIndexOf('.'));
   this.value=v;
   var n=parseFloat(v); S.assets.rate=isFinite(n)?n:0; save(); renderAsset();
+});
+
+// 자산현황 — 서브 탭
+$('#aSeg').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button[data-asub]'):null; if(!b) return;
+  S.assetTab=b.getAttribute('data-asub'); save(); renderAssetSub(); window.scrollTo(0,0);
+});
+
+// 자산현황 — 항목 입력(입력 중에는 목록을 다시 그리지 않아 커서와 포커스가 유지됩니다)
+$('#nwList').addEventListener('input',function(e){
+  var el=e.target;
+  if(!el||!el.getAttribute) return;
+  var f=el.getAttribute('data-nwf'); if(!f) return;
+  var box=el.closest?el.closest('.nwitem'):null;
+  var i=box?parseInt(box.getAttribute('data-i'),10):-1;
+  var it=S.networth.items[i]; if(!it) return;
+  if(f==='value'||f==='loan'){
+    fmtMoneyInput(el);
+    var d=digits(el.value);
+    it[f]= d===''?0:Math.min(parseInt(d,10),999999999999);
+  }else if(f==='name'){
+    it.name=String(el.value).slice(0,20);
+  }else if(f==='memo'){
+    it.memo=String(el.value).slice(0,40);
+  }
+  S.networth.updated=stampNow();
+  save();
+  if(f==='value'||f==='loan'){
+    var ne=document.querySelector('#nwList [data-net="'+i+'"]');
+    if(ne){ var n=nwNetOf(it); ne.textContent=moneyStr(n); ne.classList.toggle('neg',n<0); }
+  }
+  if(f==='name') renderNwChips();
+  renderNwSummary();
 });
 
 // 설정
@@ -1485,7 +1863,7 @@ $('#sFile').addEventListener('change',function(){
   this.value='';
 });
 $('#sReset').addEventListener('click',function(){
-  if(!confirm('메모·자산·삼원칙 기록을 모두 지웁니다. 되돌릴 수 없습니다. 계속할까요?')) return;
+  if(!confirm('메모·자산현황(항목·이력)·시뮬레이터·삼원칙 기록을 모두 지웁니다. 되돌릴 수 없습니다. 계속할까요?')) return;
   try{ localStorage.removeItem(KEY); }catch(e){}
   S=defState(); normalize(); save(); applyTheme(); renderAll();
   toast('모든 데이터를 지웠습니다');
